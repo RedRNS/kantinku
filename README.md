@@ -121,3 +121,4 @@ sudo ./scripts/setup_ec2.sh           # DRY_RUN=1 untuk hanya melihat langkahnya
 ## Lisensi pihak ketiga
 
 Font Inter dan Plus Jakarta Sans memakai SIL Open Font License 1.1, ikon Lucide memakai lisensi ISC. Teks lisensinya ada di `frontend/assets/licenses/`.
+
