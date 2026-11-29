@@ -1,8 +1,14 @@
-venv/
 __pycache__/
 *.pyc
+.venv/
+venv/
+.pytest_cache/
+*.log
+.env
+.DS_Store
+
+# kunci akses EC2 dan arsip tidak boleh ikut ke GitHub
 *.pem
 *.ppk
-*.tar.gz
 *.zip
-.env
+*.tar.gz

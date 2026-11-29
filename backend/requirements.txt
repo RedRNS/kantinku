@@ -1,0 +1,10 @@
+# Dependensi runtime KantinKu. Versi di bawah adalah versi persis yang dipakai saat pengujian (Python 3.13).
+# Python minimum 3.10 karena gunicorn 27 dan click 8.5 mensyaratkannya.
+Flask==3.1.3
+Werkzeug==3.1.9
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+click==8.5.0
+blinker==1.9.0
+gunicorn==27.0.1

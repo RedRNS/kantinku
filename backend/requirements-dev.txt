@@ -1,0 +1,7 @@
+# Dependensi untuk menjalankan pengujian.
+-r requirements.txt
+pytest==9.1.1
+pyflakes==4.1.0
+# Opsional, hanya untuk tests/test_e2e_browser.py (dilewati otomatis bila tidak ada).
+# Setelah pip install, jalankan: python -m playwright install chromium
+playwright==1.63.0
