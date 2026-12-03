@@ -4,8 +4,30 @@ const cfg = window.KANTINKU_CONFIG || {};
 const KUNCI = "kantinku.sesi";
 let memori = null; // cadangan bila sessionStorage tidak tersedia (mode privat tertentu)
 
+// Mode ditentukan oleh config.js, bukan ditebak lewat permintaan percobaan: tebakan yang salah akan menyembunyikan galat
+// koneksi sungguhan di balik data tiruan. "server" memanggil API Flask lewat fetch(). "demo" menjawab permintaan dengan
+// salinan API yang berjalan di peramban (js/demo/peladen.js), dipakai saat front-end berdiri sendiri tanpa back-end.
+const mode = cfg.modeApi === "demo" ? "demo" : "server";
+let peladen = null;
+
+/** Selesai bila mode API siap. Modul demo dimuat dinamis supaya mode server tidak ikut mengunduhnya. */
+export const modeSiap = mode === "demo"
+  ? import("./demo/peladen.js").then((m) => {
+    peladen = m.buatPeladenDemo({ jedaMs: Number(cfg.jedaDemoMs) || 0, kataSandiDemo: cfg.kataSandiDemo || "kantinku123" });
+  })
+  : Promise.resolve();
+
+export const modeDemo = () => mode === "demo";
+
+/** Mengembalikan data demo ke data awal dan mengeluarkan sesi, karena akun yang sedang masuk bisa saja ikut hilang. */
+export function aturUlangDemo() {
+  if (peladen) peladen.aturUlang();
+  sesi.hapus();
+}
+
 /** Alamat dasar API. Urutan: config.js, lalu port 8080 (front-end server terpisah) ke port 5000, lalu origin yang sama. */
 export function basisApi() {
+  if (mode === "demo") return "";
   if (cfg.apiBase) return String(cfg.apiBase).replace(/\/+$/, "");
   if (location.port === "8080") return `${location.protocol}//${location.hostname}:5000`;
   return "";
@@ -39,13 +61,19 @@ export const sesi = {
 };
 
 export async function minta(metode, jalur, isi) {
+  try {
+    await modeSiap;
+  } catch {
+    throw new GalatApi(0, "Mode demo gagal dimuat. Muat ulang halaman lalu coba lagi.");
+  }
   const s = sesi.baca();
   const header = {};
   if (isi !== undefined) header["Content-Type"] = "application/json";
   if (s && s.token) header.Authorization = "Bearer " + s.token;
   let res;
   try {
-    res = await fetch(basisApi() + "/api" + jalur, {
+    const kirim = peladen ? peladen.fetch : fetch;
+    res = await kirim(basisApi() + "/api" + jalur, {
       method: metode, headers: header, body: isi !== undefined ? JSON.stringify(isi) : undefined,
     });
   } catch {

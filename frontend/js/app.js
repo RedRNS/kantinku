@@ -1,13 +1,17 @@
 // Titik masuk front-end: router berbasis hash, penjaga akses per peran, dan bilah aplikasi.
 import { h, ikon, ganti, inisial, LABEL_PERAN } from "./dom.js";
-import { sesi } from "./api.js";
-import { tombol, toast } from "./ui.js";
+import { sesi, modeSiap, modeDemo } from "./api.js";
+import { tombol, toast, pesan } from "./ui.js";
 import { halamanLogin, halamanDaftar } from "./pages/auth.js";
+import { halamanProfil } from "./pages/profil.js";
 import { dashboardPembeli, halamanMenu, pesananSaya } from "./pages/pembeli.js";
 import { dashboardPenjual } from "./pages/penjual.js";
 import { dashboardAdmin } from "./pages/admin.js";
 
+const cfg = window.KANTINKU_CONFIG || {};
 const BERANDA = { pembeli: "#/dashboard", penjual: "#/penjual", admin: "#/admin" };
+// Halaman Profil Tim (khusus Tugas 12) hanya ada bila config.js menyalakannya. Rute terbuka bisa dilihat dengan atau tanpa akun.
+const NAV_PROFIL = cfg.profilTim ? [["profil", "Profil Tim", "users", "#/profil"]] : [];
 const RUTE = [
   { pola: /^login$/, peran: null, buat: halamanLogin },
   { pola: /^register$/, peran: null, buat: halamanDaftar },
@@ -16,11 +20,13 @@ const RUTE = [
   { pola: /^pesanan$/, peran: "pembeli", buat: pesananSaya, nav: "pesanan" },
   { pola: /^penjual$/, peran: "penjual", buat: dashboardPenjual, nav: "penjual" },
   { pola: /^admin$/, peran: "admin", buat: dashboardAdmin, nav: "admin" },
+  ...(cfg.profilTim ? [{ pola: /^profil$/, peran: null, terbuka: true, buat: halamanProfil, nav: "profil" }] : []),
 ];
 const NAV = {
-  pembeli: [["dashboard", "Kios", "store", "#/dashboard"], ["pesanan", "Pesanan Saya", "clipboard-list", "#/pesanan"]],
-  penjual: [["penjual", "Dashboard", "layout-dashboard", "#/penjual"]],
-  admin: [["admin", "Dashboard", "shield-check", "#/admin"]],
+  pembeli: [["dashboard", "Kios", "store", "#/dashboard"], ["pesanan", "Pesanan Saya", "clipboard-list", "#/pesanan"], ...NAV_PROFIL],
+  penjual: [["penjual", "Dashboard", "layout-dashboard", "#/penjual"], ...NAV_PROFIL],
+  admin: [["admin", "Dashboard", "shield-check", "#/admin"], ...NAV_PROFIL],
+  tamu: [...NAV_PROFIL],
 };
 
 let idNavigasi = 0;
@@ -37,15 +43,19 @@ function keluar() {
 }
 
 function bilahAplikasi(pengguna, navAktif) {
+  const peran = pengguna ? pengguna.peran : "tamu";
   return h("header", { class: "appbar" }, h("div", { class: "appbar__in" },
-    h("a", { class: "brand", href: BERANDA[pengguna.peran], "aria-label": "KantinKu, ke beranda" },
+    h("a", { class: "brand", href: pengguna ? BERANDA[peran] : "#/login", "aria-label": "KantinKu, ke beranda" },
       h("span", { class: "brand__tile" }, ikon("utensils")), h("span", { class: "brand__name" }, "KantinKu")),
+    modeDemo() && h("span", { class: "badge badge--mode", title: "Data tersimpan di tab ini saja dan kembali ke data awal saat tab ditutup" }, "Mode demo"),
     h("nav", { class: "nav", "aria-label": "Navigasi utama" },
-      NAV[pengguna.peran].map(([kunci, teks, ik, href]) => h("a", { href, "aria-current": kunci === navAktif ? "page" : null }, ikon(ik), teks))),
-    h("div", { class: "userbox" },
-      h("span", { class: "avatar", "aria-hidden": "true" }, inisial(pengguna.nama)),
-      h("div", { class: "userbox__txt" }, h("span", { class: "userbox__nama" }, pengguna.nama), h("span", { class: "userbox__peran" }, LABEL_PERAN[pengguna.peran])),
-      tombol({ teks: "Keluar", ikon: "log-out", varian: "ghost", ukuran: "sm", sembunyikanTeksDiPonsel: true, label: "Keluar", onClick: keluar }))));
+      NAV[peran].map(([kunci, teks, ik, href]) => h("a", { href, "aria-current": kunci === navAktif ? "page" : null }, ikon(ik), teks))),
+    pengguna
+      ? h("div", { class: "userbox" },
+        h("span", { class: "avatar", "aria-hidden": "true" }, inisial(pengguna.nama)),
+        h("div", { class: "userbox__txt" }, h("span", { class: "userbox__nama" }, pengguna.nama), h("span", { class: "userbox__peran" }, LABEL_PERAN[pengguna.peran])),
+        tombol({ teks: "Keluar", ikon: "log-out", varian: "ghost", ukuran: "sm", sembunyikanTeksDiPonsel: true, label: "Keluar", onClick: keluar }))
+      : h("div", { class: "userbox" }, tombol({ teks: "Masuk", ikon: "log-in", varian: "outline", ukuran: "sm", href: "#/login" }))));
 }
 
 function arahkan() {
@@ -56,7 +66,9 @@ function arahkan() {
   const rute = RUTE.find((r) => r.pola.test(jalur));
 
   if (!rute) return pergi(pengguna ? BERANDA[pengguna.peran] : "#/login");
-  if (!rute.peran) {
+  if (rute.terbuka) {
+    // halaman publik: boleh dibuka siapa saja
+  } else if (!rute.peran) {
     if (pengguna) return pergi(BERANDA[pengguna.peran]); // sudah masuk, tidak perlu halaman Login atau Register
   } else if (!pengguna) {
     return pergi("#/login");
@@ -94,4 +106,17 @@ window.addEventListener("kantinku:sesi-habis", () => {
   toast("Sesi berakhir, silakan masuk lagi.", "error");
   pergi("#/login");
 });
-arahkan();
+
+// Vercel Web Analytics (opsional). Skrip dilayani dari origin yang sama, jadi tetap lolos Content-Security-Policy script-src 'self'.
+if (cfg.analitikVercel) {
+  const skrip = document.createElement("script");
+  skrip.defer = true;
+  skrip.src = "/_vercel/insights/script.js";
+  document.head.append(skrip);
+}
+
+// Routing baru dimulai setelah mode API siap. Pada mode demo ini menunggu modul peladen demo selesai dimuat.
+modeSiap.then(arahkan, () => {
+  ganti(document.getElementById("app"), h("main", { id: "konten", class: "container" },
+    pesan("error", "Mode demo gagal dimuat. Muat ulang halaman, dan bila masalah berlanjut periksa koneksi internet.")));
+});

@@ -12,3 +12,7 @@ venv/
 *.ppk
 *.zip
 *.tar.gz
+
+# hasil build Vercel dan folder bawaan Vercel CLI
+frontend/dist/
+.vercel/

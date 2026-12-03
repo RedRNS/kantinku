@@ -426,6 +426,50 @@ dialog.modal::backdrop { background: rgba(17, 24, 39, 0.55); }
   .grid-kios { grid-template-columns: 1fr; }
   .stepper .step { font-size: 0.75rem; }
 }
+
+/* ------------------------------------------------------------------ mode demo */
+.badge--mode { background: var(--secondary-100); color: var(--secondary-900); }
+.catatan-demo { align-items: flex-start; }
+.catatan-demo__isi { display: grid; gap: 10px; justify-items: start; }
+
+/* ------------------------------------------------------------------ profil tim */
+.profil-banner {
+  display: grid; gap: 14px; justify-items: start; padding: 32px; border-radius: var(--r-lg); color: #fff;
+  background: linear-gradient(155deg, var(--primary-900) 0%, var(--primary-600) 100%);
+}
+.profil-banner h1 { color: #fff; font-size: 2rem; line-height: 1.15; }
+.profil-banner__kicker { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.profil-banner__ringkas { max-width: 62ch; font-size: 1.0625rem; }
+.profil-meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; width: 100%;
+  margin: 4px 0 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+.profil-meta dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.profil-meta dd { margin: 2px 0 0; font-weight: 600; }
+.profil-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
+.profil-card { padding: 20px; display: grid; gap: 14px; align-content: start; height: 100%; }
+.profil-card__head { display: flex; gap: 16px; align-items: center; }
+.profil-card__id { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.profil-card__id h3 { overflow-wrap: anywhere; }
+.profil-nim { font-size: 0.875rem; color: var(--muted); font-weight: 600; }
+.profil-avatar, .profil-foto { width: 72px; height: 72px; border-radius: 50%; flex: none; }
+.profil-avatar { display: grid; place-items: center; font: 800 1.5rem/1 var(--font-head); }
+.profil-avatar--biru { background: var(--primary-100); color: var(--primary-800); }
+.profil-avatar--amber { background: var(--secondary-100); color: var(--secondary-900); }
+.profil-avatar--hijau { background: var(--success-100); color: var(--success-800); }
+.profil-avatar--abu { background: var(--gray-100); color: var(--gray-700); }
+.profil-foto { object-fit: cover; border: 1px solid var(--border); }
+.profil-bio { color: var(--muted); font-size: 0.9375rem; }
+.profil-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.profil-info { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 24px; }
+.profil-info dt { font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
+.profil-info dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .profil-banner { padding: 24px 20px; }
+  .profil-banner h1 { font-size: 1.5rem; }
+  .profil-grid { grid-template-columns: 1fr; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

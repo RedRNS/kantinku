@@ -1,7 +1,8 @@
 // Halaman Login dan Register. Keduanya satu-satunya halaman yang bisa dibuka tanpa akun.
 import { h, ikon, ganti } from "../dom.js";
-import { api, sesi } from "../api.js";
+import { api, sesi, modeDemo } from "../api.js";
 import { field, tombol, pesan } from "../ui.js";
+import { catatanDemo } from "../demo/catatan.js";
 
 const AKUN_DEMO = [
   ["Pembeli", "andi@example.com"],
@@ -61,7 +62,9 @@ export function halamanLogin(ctx) {
         onClick: () => { email.atur(alamat); sandi.atur((window.KANTINKU_CONFIG || {}).kataSandiDemo || "kantinku123"); kirim.focus(); },
       }, peran)))));
   }
+  if (modeDemo()) bagian.push(catatanDemo());
   bagian.push(h("p", { class: "muted" }, "Belum punya akun? ", h("a", { href: "#/register" }, "Daftar sebagai pembeli")));
+  if ((window.KANTINKU_CONFIG || {}).profilTim) bagian.push(h("p", { class: "muted" }, "Ingin tahu siapa pembuatnya? ", h("a", { href: "#/profil" }, "Lihat profil tim")));
   return { judul: "Masuk", tanpaBilah: true, el: kerangka("Masuk ke KantinKu", h("div", { class: "stack" }, ...bagian)) };
 }
 
@@ -101,6 +104,7 @@ export function halamanDaftar(ctx) {
   return {
     judul: "Daftar", tanpaBilah: true,
     el: kerangka("Buat akun pembeli", h("div", { class: "stack" }, form,
+      modeDemo() && pesan("info", "Mode demo: akun baru hanya tersimpan di tab ini."),
       h("p", { class: "muted" }, "Sudah punya akun? ", h("a", { href: "#/login" }, "Masuk")))),
   };
 }
