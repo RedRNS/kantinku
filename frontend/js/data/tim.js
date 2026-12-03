@@ -9,12 +9,12 @@
 export const TIM = {
   proyek: {
     nama: 'KantinKu',
-    mataKuliah: 'CAK3EAB3 Komputasi Awan dan Terdistribusi',
+    matkul: 'CAK3EAB3 Komputasi Awan dan Terdistribusi',
     fakultas: 'Fakultas Informatika, Universitas Telkom Purwokerto',
     kelas: 'IF-12-02',
     kelompok: 'Mr Sandwich',
     dosen: 'CPR',
-    repositori: 'https://github.com/RedRNS/kantinku',
+    repo: 'https://github.com/RedRNS/kantinku',
   },
   anggota: [
     {
