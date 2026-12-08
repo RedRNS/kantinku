@@ -349,7 +349,8 @@ def test_profil_tim_terbuka_tanpa_akun_dan_menampilkan_semua_anggota(situs):
         assert nama in teks, nama
     assert "CAK3EAB3" in teks and "Universitas Telkom" in teks
     assert halaman.locator(".profil-avatar").count() == 4                      # belum ada foto: inisial dipakai
-    assert halaman.inner_text(".profil-avatar >> nth=0") == "NL"
+    # urutan kartu mengikuti js/data/tim.js dan boleh berubah, jadi yang diperiksa adalah himpunan inisialnya
+    assert sorted(halaman.locator(".profil-avatar").all_inner_texts()) == ["FK", "NL", "RA", "RM"]
     info = halaman.inner_text(".profil-info")
     assert "Vercel" in info and "production" in info and "a9f107e" in info and "Mode demo" in info
     assert halaman.locator("header a:has-text('Masuk')").count() == 1
