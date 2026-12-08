@@ -4,7 +4,10 @@ __pycache__/
 venv/
 .pytest_cache/
 *.log
+# konfigurasi per-deploy dan rahasia tidak boleh ikut Git. Hanya berkas contoh (.env.example) yang boleh.
 .env
+.env.*
+!.env.example
 .DS_Store
 
 # kunci akses EC2 dan arsip tidak boleh ikut ke GitHub
@@ -13,6 +16,7 @@ venv/
 *.zip
 *.tar.gz
 
-# hasil build Vercel dan folder bawaan Vercel CLI
+# hasil build Vercel, folder bawaan Vercel CLI, dan paket npm
 frontend/dist/
 .vercel/
+node_modules/

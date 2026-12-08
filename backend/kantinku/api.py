@@ -97,7 +97,7 @@ def _daftar(items):
 @bp.get("/health")
 def health():
     """Dipakai health check load balancer. Tidak memerlukan login dan tidak menyentuh data."""
-    return jsonify(status="ok", instance=_toko().instance, versi=VERSI,
+    return jsonify(status="ok", instance=_toko().instance, versi=VERSI, revisi=_toko().revisi,
                    waktu=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
 
 

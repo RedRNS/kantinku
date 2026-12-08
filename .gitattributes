@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# git archive mengganti penanda $Format:%h$ dengan hash commit, jadi salinan tanpa .git tetap tahu revisinya
+backend/REVISI export-subst

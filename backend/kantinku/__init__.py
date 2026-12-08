@@ -2,15 +2,14 @@
 from __future__ import annotations
 
 import logging
-import os
 import secrets
-import socket
 import threading
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
+from . import konfigurasi
 from . import logika as L
 from .api import bp
 from .auth import Penerbit
@@ -31,36 +30,25 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 class Toko:
     """Satu-satunya tempat data hidup. Kunci menjamin satu permintaan selesai dulu sebelum yang lain menyentuh data."""
 
-    def __init__(self, data, penerbit, instance):
+    def __init__(self, data, penerbit, instance, revisi=""):
         self.data = data
         self.kunci = threading.RLock()
         self.penerbit = penerbit
         self.instance = instance
-
-
-def _env(nama, bawaan=None):
-    return os.environ.get("KANTINKU_" + nama, bawaan)
-
-
-def _baca_konfigurasi(config):
-    cfg = {
-        "SECRET_KEY": _env("SECRET_KEY"),
-        "TOKEN_TTL": int(_env("TOKEN_TTL", "28800")),
-        "CORS_ORIGINS": _env("CORS_ORIGINS", ""),
-        "SEED_PASSWORD": _env("SEED_PASSWORD", "kantinku123"),
-        "HASH_METHOD": _env("HASH_METHOD", "scrypt"),
-        "SERVE_FRONTEND": _env("SERVE_FRONTEND", "0") == "1",
-        "FRONTEND_DIR": _env("FRONTEND_DIR", str(Path(__file__).resolve().parents[2] / "frontend")),
-        "INSTANCE": _env("INSTANCE_ID") or socket.gethostname(),
-    }
-    cfg.update(config or {})
-    return cfg
+        self.revisi = revisi
 
 
 def create_app(config=None):
-    """Membuat aplikasi. Argumen config (dict) menimpa variabel lingkungan KANTINKU_*."""
-    cfg = _baca_konfigurasi(config)
+    """Membuat aplikasi. Argumen config (dict) menimpa variabel lingkungan KANTINKU_*.
+
+    Pembacaan dan validasi konfigurasi ada di konfigurasi.py. Nilai yang salah menghentikan start dengan KonfigurasiError.
+    """
+    cfg = konfigurasi.baca(config)
     app = Flask(__name__, static_folder=None)
+    if app.logger.level == logging.NOTSET:
+        app.logger.setLevel(logging.INFO)
+    app.logger.info("KantinKu dimulai. Konfigurasi aktif: %s",
+                    ", ".join(f"{k}={v}" for k, v in konfigurasi.ringkas(cfg).items()))
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     app.json.ensure_ascii = False
     app.json.sort_keys = False
@@ -72,7 +60,7 @@ def create_app(config=None):
                            "dan tidak berlaku di instance lain.")
     penerbit = Penerbit(kunci, ttl=cfg["TOKEN_TTL"], metode_hash=cfg["HASH_METHOD"])
     data = buat_data_awal(penerbit.hash, cfg["SEED_PASSWORD"])
-    app.extensions["kantinku"] = Toko(data, penerbit, cfg["INSTANCE"])
+    app.extensions["kantinku"] = Toko(data, penerbit, cfg["INSTANCE"], cfg["REVISI"])
     app.register_blueprint(bp)
 
     asal_izin = set()
@@ -147,6 +135,9 @@ def create_app(config=None):
         @app.get("/<path:berkas>")
         def statik(berkas):
             if berkas == "api" or berkas.startswith("api/"):
+                abort(404)
+            # Berkas titik (.env, .env.example, .git) tidak pernah dilayani, supaya konfigurasi tidak bocor lewat folder front-end.
+            if any(bagian.startswith(".") for bagian in berkas.split("/")):
                 abort(404)
             return send_from_directory(akar, berkas)
 

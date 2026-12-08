@@ -112,6 +112,19 @@ salin_aplikasi() {
   jalankan mkdir -p "$T_APP"
   jalankan rm -rf "$T_APP/backend" "$T_APP/frontend"
   jalankan cp -a "$DIR_REPO/backend" "$DIR_REPO/frontend" "$T_APP/"
+  # Berkas .env adalah konfigurasi pengembangan milik satu laptop. Konfigurasi server hanya dari $ENV_DIR/kantinku.env.
+  jalankan rm -f "$T_APP/backend/.env" "$T_APP/frontend/.env"
+  # Salinan di /opt/kantinku tidak memuat .git, jadi revisi yang disalin dicatat di backend/REVISI untuk ditampilkan /api/health.
+  # Revisi hanya dicatat bila folder repositori ini sendiri adalah akar repositori Git. Hasil ekstrak ZIP yang kebetulan berada
+  # di dalam repositori lain tidak boleh memakai revisi repositori itu, berkas REVISI bawaan ZIP (sudah berisi hash) dibiarkan.
+  # Bila git tidak ada atau menolak membaca, revisi tetap bisa diisi lewat KANTINKU_REVISI.
+  local rev="" akar
+  if akar=$(git -C "$DIR_REPO" rev-parse --show-toplevel 2>/dev/null) && [ "$(cd "$akar" && pwd -P)" = "$(cd "$DIR_REPO" && pwd -P)" ]; then
+    rev=$(git -C "$DIR_REPO" rev-parse --short=7 HEAD 2>/dev/null) || rev=""
+  fi
+  if [ -n "$rev" ]; then
+    if [ "$DRY_RUN" = 1 ]; then printf '[DRY_RUN] tulis %s/backend/REVISI (%s)\n' "$T_APP" "$rev"; else printf '%s\n' "$rev" > "$T_APP/backend/REVISI"; fi
+  fi
 }
 
 buat_venv() {
