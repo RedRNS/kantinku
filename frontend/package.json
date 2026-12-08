@@ -1,0 +1,16 @@
+{
+  "name": "kantinku-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Front-end KantinKu: SPA JavaScript tanpa bundler. Tidak ada dependensi runtime, build hanya memakai modul bawaan Node.js.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "scripts": {
+    "build": "node bangun.mjs",
+    "build:dev": "node --env-file-if-exists=.env bangun.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
