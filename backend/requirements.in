@@ -1,0 +1,12 @@
+# Dependensi LANGSUNG KantinKu: hanya paket yang diimpor kode atau dijalankan sebagai proses.
+# Rentang versi di sini adalah niat (apa yang boleh diterima). Versi persis tiap paket, termasuk dependensi
+# turunannya, dikunci di requirements.txt. Jangan menyunting requirements.txt dengan tangan:
+#   pip install pip-tools                (sekali saja, bagian dari requirements-dev.txt)
+#   pip-compile --strip-extras requirements.in               memperbarui kunci, versi yang sudah terkunci dipertahankan
+#   pip-compile --strip-extras --upgrade requirements.in     menaikkan semua paket ke versi terbaru yang masih sesuai rentang
+# Python minimum 3.10 (gunicorn 27 dan python-dotenv 1.2 mensyaratkannya). Kunci dikompilasi dengan Python 3.13 di Linux.
+Flask>=3.1,<3.2
+Werkzeug>=3.1,<3.2
+itsdangerous>=2.2,<3
+gunicorn>=27,<28
+python-dotenv>=1.2,<2

@@ -1,0 +1,14 @@
+# Dependensi untuk pengembangan dan pengujian. Cara memperbarui kuncinya sama dengan requirements.in:
+#   pip-compile --strip-extras requirements-dev.in
+# Baris -c memaksa paket yang juga dipakai runtime memakai versi yang sama persis dengan requirements.txt.
+-c requirements.txt
+-r requirements.in
+pytest>=9.1,<10
+# Dipakai langsung oleh tests/test_dependensi_dan_codebase.py, jadi dideklarasikan, bukan mengandalkan pytest.
+packaging>=24
+pyflakes>=4.1,<5
+# Opsional, hanya untuk tests/test_e2e_*.py (dilewati otomatis bila tidak ada).
+# Setelah pip install, jalankan sekali: python -m playwright install chromium
+playwright>=1.63,<2
+# Alat untuk membuat kunci (pip-compile). Bukan dependensi aplikasi.
+pip-tools>=7.7,<8
